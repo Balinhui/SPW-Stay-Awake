@@ -24,7 +24,12 @@ public class MainPlugin extends SpwPlugin {
 
         if (!isWindows) return;
         ServicesManager.getManager().initAll();
-        WorkshopApi.playback().pause();
+
+        StayAwakeStateManager.setCondition(
+                "isPlaying",
+                WorkshopApi.playback().isPlaying()
+        );
+        //WorkshopApi.playback().pause();
     }
 
     @Override

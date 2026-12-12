@@ -8,12 +8,13 @@ import java.util.Map;
 
 public class StayAwakeStateManager {
     private static final Map<String, Boolean> conditions = new HashMap<>(Map.of(
-            "isPlaying", false//每次启用插件会暂停播放，因此其初始值为false
+            "isPlaying", false
     ));
     private static boolean awake = false;
     private StayAwakeStateManager() {}
 
     public static void setCondition(String condition, boolean value) {
+        if (value == conditions.get(condition)) return;// 条件未改变，不提醒
         conditions.replace(condition, value);
         notifyToChange();
     }
@@ -33,7 +34,6 @@ public class StayAwakeStateManager {
     public static void keepScreenOn() {
         if (awake) return;
 
-        //StayAwakeHelper.stayAwake(true);
         ServicesManager.getManager().getService(StayAwakeService.class).stayAwake(true);
 
         awake = true;
@@ -42,7 +42,6 @@ public class StayAwakeStateManager {
     public static void cancelScreenOn() {
         if (!awake) return;
 
-        //StayAwakeHelper.stayAwake(false);
         ServicesManager.getManager().getService(StayAwakeService.class).stayAwake(false);
 
         awake = false;
