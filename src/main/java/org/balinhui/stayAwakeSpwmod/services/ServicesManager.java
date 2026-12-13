@@ -21,8 +21,19 @@ public class ServicesManager {
         return manager;
     }
 
-    public void initAll() {
-        services.forEach(Service::init);
+    /**
+     * 初始化所有的服务
+     * @return 如果有服务异常则返回<code>false</code>，正常返回<code>true</code>
+     */
+    public boolean initAll() {
+        try {
+            for (Service service : services) {
+                service.init();
+            }
+        } catch (RuntimeException e) {
+            return false;
+        }
+        return true;
     }
 
     public void closeAll() {

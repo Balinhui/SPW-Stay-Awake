@@ -48,7 +48,9 @@ public class StayAwakeService extends Service {
             // 使电脑息屏回归到正常状态
             applyExecutionState(0x80000000);
         } finally {
+            methodCache = null;
             kernel32.close();
+            kernel32 = null;
         }
     }
 }

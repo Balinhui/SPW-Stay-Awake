@@ -23,7 +23,12 @@ public class MainPlugin extends SpwPlugin {
         else Toast.warned("非 Windows 系统，将不启用功能");
 
         if (!isWindows) return;
-        ServicesManager.getManager().initAll();
+        var result = ServicesManager.getManager().initAll();
+        if (!result) {
+            Toast.error("部分服务未加载成功，插件无法使用");
+            stop();
+            return;
+        }
 
         StayAwakeStateManager.setCondition(
                 "isPlaying",
