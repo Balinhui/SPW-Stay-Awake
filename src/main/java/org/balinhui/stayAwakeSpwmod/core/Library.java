@@ -1,9 +1,6 @@
 package org.balinhui.stayAwakeSpwmod.core;
 
-import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
-import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 import java.util.NoSuchElementException;
 import java.util.concurrent.ExecutionException;
@@ -45,6 +42,26 @@ public class Library implements AutoCloseable {
         } catch (ExecutionException e) {
             service.shutdownNow();
             throw new IllegalStateException("初始化本地库失败", e.getCause());
+        }
+    }
+
+    /**
+     * 将字符串分配到 arena 中
+     * @param str 要分配的字符串
+     * @return 分配字符串所指的内存段
+     */
+    public MemorySegment allocate(String str) {
+        if (closed) throw new IllegalStateException("Library 已关闭");
+        try {
+            if (Thread.currentThread().getName().startsWith("native-lib-"))
+                throw new RuntimeException("无法在库调用线程中执行");
+            return service.submit(() -> arena.allocateFrom(str)).get();
+        } catch (ExecutionException e) {
+            var cause = e.getCause();
+            throw new RuntimeException(cause);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("调用函数时发现中断", e);
         }
     }
 
