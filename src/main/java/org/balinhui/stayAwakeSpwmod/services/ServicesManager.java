@@ -9,7 +9,8 @@ public class ServicesManager {
 
     private ServicesManager() {
         services = List.of(
-                new StayAwakeService()
+                new StayAwakeService(),
+                new CheckWindowService()
         );
     }
 

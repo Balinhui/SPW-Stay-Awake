@@ -8,7 +8,8 @@ import java.util.Map;
 
 public class StayAwakeStateManager {
     private static final Map<String, Boolean> conditions = new HashMap<>(Map.of(
-            "isPlaying", false
+            "isPlaying", false,
+            "isShowing", true
     ));
     private static boolean awake = false;
     private StayAwakeStateManager() {}
@@ -28,7 +29,7 @@ public class StayAwakeStateManager {
     }
 
     private static boolean judgeConditions() {
-        return conditions.get("isPlaying");
+        return conditions.get("isPlaying") && conditions.get("isShowing");
     }
 
     public static void keepScreenOn() {
