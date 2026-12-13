@@ -1,3 +1,5 @@
+import com.xuncorp.spw.workshop.gradle.PluginPermission
+
 plugins {
     id("java")
     id("com.xuncorp.spw.workshop") version "0.1.0-dev25"
@@ -32,4 +34,5 @@ spmod {
     PluginName = "防息屏"
     PluginDescription = "防止SPW播放时息屏"
     PluginOpenSourceUrl = "https://github.com/Balinhui/SPW-Stay-Awake"
+    PluginPermissions = listOf(PluginPermission.LIBRARY_READ)
 }

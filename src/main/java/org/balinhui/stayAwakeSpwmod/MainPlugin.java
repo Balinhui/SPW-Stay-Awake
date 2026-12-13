@@ -1,6 +1,7 @@
 package org.balinhui.stayAwakeSpwmod;
 
 import com.xuncorp.spw.workshop.api.PluginContext;
+import com.xuncorp.spw.workshop.api.PluginPermission;
 import com.xuncorp.spw.workshop.api.SpwPlugin;
 import com.xuncorp.spw.workshop.api.WorkshopApi;
 import org.balinhui.stayAwakeSpwmod.services.ServicesManager;
@@ -23,6 +24,12 @@ public class MainPlugin extends SpwPlugin {
         else Toast.warned("非 Windows 系统，将不启用功能");
 
         if (!isWindows) return;
+
+        // 检查权限
+        if (!WorkshopApi.manager().isPermissionGranted(PluginPermission.LIBRARY_READ)) {
+            Toast.warned("未授予库读取权限，无法获取窗口名。若桌面上存在其它Java窗口，会导致识别出错");
+        }
+
         var result = ServicesManager.getManager().initAll();
         if (!result) {
             Toast.error("部分服务未加载成功，插件无法使用");
