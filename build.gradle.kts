@@ -34,5 +34,6 @@ spmod {
     PluginName = "防息屏"
     PluginDescription = "防止SPW播放时息屏"
     PluginOpenSourceUrl = "https://github.com/Balinhui/SPW-Stay-Awake"
+    PluginHasConfig = true
     PluginPermissions = listOf(PluginPermission.LIBRARY_READ)
 }

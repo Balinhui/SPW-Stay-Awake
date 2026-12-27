@@ -1,0 +1,17 @@
+{
+  "configs": [
+    {
+      "title": "设置",
+      "config": "config.json",
+      "preferences": [
+        {
+          "type": "switch",
+          "key": "checkWindow.enabled",
+          "title": "启用窗口监听",
+          "summary": "用于检测窗口是否存在于桌面，决定是否启用息屏。关闭后只要播放就一直不息屏",
+          "default_value": true
+        }
+      ]
+    }
+  ]
+}
