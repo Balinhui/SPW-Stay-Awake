@@ -1,13 +1,19 @@
 package org.balinhui.stayAwakeSpwmod.services;
 
 public abstract class Service {
-    private volatile boolean closed = false;
+    private volatile boolean closed = true;
+
+    protected Service() {}
 
     public boolean isClosed() {
         return closed;
     }
 
-    public abstract void init();
+    public final void init() {
+        if (!closed) return;
+        closed = false;
+        onInit();
+    }
 
     public final void close() {
         if (closed) return; // 防止二次关闭
@@ -17,6 +23,8 @@ public abstract class Service {
             closed = true;
         }
     }
+
+    protected abstract void onInit();
 
     protected abstract void onClose();
 }

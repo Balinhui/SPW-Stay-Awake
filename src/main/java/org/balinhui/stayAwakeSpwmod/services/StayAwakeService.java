@@ -10,12 +10,12 @@ public class StayAwakeService extends Service {
     private Library kernel32;
     private MethodHandle methodCache;
 
-    public StayAwakeService() {
+    protected StayAwakeService() {
         //kernel32 = new Library("kernel32");
     }
 
     @Override
-    public void init() {
+    public void onInit() {
         kernel32 = new Library("kernel32");
         try {
             methodCache = kernel32.findMethod(

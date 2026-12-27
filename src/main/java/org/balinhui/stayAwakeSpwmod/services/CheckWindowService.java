@@ -25,8 +25,10 @@ public class CheckWindowService extends Service {
     
     private boolean enabled = false;
 
+    protected CheckWindowService() {}
+
     @Override
-    public void init() {
+    public void onInit() {
         user32 = new Library("user32");
         try {
             methodCache = user32.findMethod(

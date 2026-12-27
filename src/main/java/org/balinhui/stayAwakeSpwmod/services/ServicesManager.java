@@ -1,16 +1,18 @@
 package org.balinhui.stayAwakeSpwmod.services;
 
-import java.util.List;
+import org.balinhui.stayAwakeSpwmod.MainPlugin;
+
+import java.util.Map;
 
 public class ServicesManager {
-    private final List<Service> services;
+    private final Map<Service, StartCondition> services;
 
     private static ServicesManager manager;
 
     private ServicesManager() {
-        services = List.of(
-                new StayAwakeService(),
-                new CheckWindowService()
+        services = Map.of(
+                new StayAwakeService(), () -> true,
+                new CheckWindowService(), () -> MainPlugin.config.get("checkWindow.enabled", true)
         );
     }
 
@@ -27,8 +29,10 @@ public class ServicesManager {
      */
     public boolean initAll() {
         try {
-            for (Service service : services) {
-                service.init();
+            for (Map.Entry<Service, StartCondition> serviceEntry : services.entrySet()) {
+                if (serviceEntry.getValue().condition()) {
+                    serviceEntry.getKey().init();
+                }
             }
         } catch (RuntimeException e) {
             return false;
@@ -37,16 +41,35 @@ public class ServicesManager {
     }
 
     public void closeAll() {
-        services.forEach(Service::close);
+        services.forEach((service, _) -> service.close());
     }
 
-    public <T> T getService(Class<T> clazz) {
-        for (Service service : services) {
-            if (clazz.isInstance(service)) {
-                return clazz.cast(service);
+    public <T extends Service> boolean start(Class<T> service) {
+        Service serviceInstance = getService0(service);
+        try {
+            serviceInstance.init();
+        } catch (RuntimeException e) {
+            return false;
+        }
+        return true;
+    }
+
+    public <T extends Service> void close(Class<T> service) {
+        Service serviceInstance = getService0(service);
+        serviceInstance.close();
+    }
+
+    private <T extends Service> Service getService0(Class<T> clazz) {
+        for (Map.Entry<Service, StartCondition> serviceEntry : services.entrySet()) {
+            if (clazz.isInstance(serviceEntry.getKey())) {
+                return serviceEntry.getKey();
             }
         }
         throw new RuntimeException("此服务不存在");
+    }
+
+    public <T extends Service> T getService(Class<T> clazz) {
+        return clazz.cast(getService0(clazz));
     }
 
     public static synchronized void shutdown() {
@@ -54,5 +77,10 @@ public class ServicesManager {
             manager.closeAll();
             manager = null;
         }
+    }
+
+    @FunctionalInterface
+    public interface StartCondition {
+        boolean condition();
     }
 }
