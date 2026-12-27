@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "org.balinhui"
-version = "v2.1.0"
+version = "v3.0.0"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_25
@@ -29,7 +29,7 @@ tasks.test {
 spmod {
     PluginClass = "org.balinhui.stayAwakeSpwmod.MainPlugin"
     PluginId = "org.balinhui.stayAwake"
-    PluginVersion = "v2.1.0"
+    PluginVersion = "v3.0.0"
     PluginProvider = "Balinhui"
     PluginName = "防息屏"
     PluginDescription = "防止SPW播放时息屏"
