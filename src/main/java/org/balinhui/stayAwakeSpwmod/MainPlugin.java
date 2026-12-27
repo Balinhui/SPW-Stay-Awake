@@ -34,6 +34,7 @@ public class MainPlugin extends SpwPlugin {
         if (!result) {
             Toast.error("部分服务未加载成功，插件无法使用");
             stop();
+            isWindows = false; // 通过将 isWindows 设为 false ，防止 Playback 状态改变时依然调用后续逻辑
             return;
         }
 
