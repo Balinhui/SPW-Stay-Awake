@@ -3,6 +3,7 @@ package org.balinhui.stayAwakeSpwmod.services;
 import com.xuncorp.spw.workshop.api.WorkshopApi;
 import org.balinhui.stayAwakeSpwmod.StayAwakeStateManager;
 import org.balinhui.stayAwakeSpwmod.core.Library;
+import org.balinhui.stayAwakeSpwmod.tools.Toast;
 
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
@@ -61,6 +62,7 @@ public class CheckWindowService extends Service {
 
         } catch (Throwable e) {
             enabled = false;
+            Toast.error("检测窗口失败，终止窗口检测");
         }
     }
 

@@ -46,7 +46,7 @@ public class ServicesManager {
                 return clazz.cast(service);
             }
         }
-        return null;
+        throw new RuntimeException("此服务不存在");
     }
 
     public static synchronized void shutdown() {
