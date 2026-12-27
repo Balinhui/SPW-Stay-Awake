@@ -53,6 +53,14 @@ public class MainPlugin extends SpwPlugin {
             Toast.warned("未授予库读取权限，无法获取窗口名。若桌面上存在其它Java窗口，会导致识别出错");
         }
 
+        // 获取配置
+        config = manager.getConfig();
+        // 监听配置
+        manager.addConfigChangeListener(listener);
+
+        // 重置状态管理
+        StayAwakeStateManager.reset();
+
         var result = ServicesManager.getManager().initAll();
         if (!result) {
             Toast.error("部分服务未加载成功，插件无法使用");

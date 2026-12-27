@@ -16,6 +16,14 @@ public class StayAwakeStateManager {
     private static boolean awake = false;
     private StayAwakeStateManager() {}
 
+    /**
+     * 将 manager 的状态恢复初始
+     */
+    public static void reset() {
+        conditions.clear();
+        conditions.putAll(INITIAL_CONDITIONS);
+    }
+
     public static void setCondition(String condition, boolean value) {
         if (value == conditions.get(condition)) return;// 条件未改变，不提醒
         conditions.replace(condition, value);
