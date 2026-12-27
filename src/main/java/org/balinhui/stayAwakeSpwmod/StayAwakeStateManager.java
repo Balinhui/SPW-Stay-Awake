@@ -7,10 +7,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class StayAwakeStateManager {
-    private static final Map<String, Boolean> conditions = new HashMap<>(Map.of(
+    private static final Map<String, Boolean> INITIAL_CONDITIONS = Map.of(
             "isPlaying", false,
             "isShowing", true
-    ));
+    );
+
+    private static final Map<String, Boolean> conditions = new HashMap<>(INITIAL_CONDITIONS);
     private static boolean awake = false;
     private StayAwakeStateManager() {}
 

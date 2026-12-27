@@ -4,13 +4,36 @@ import com.xuncorp.spw.workshop.api.PluginContext;
 import com.xuncorp.spw.workshop.api.PluginPermission;
 import com.xuncorp.spw.workshop.api.SpwPlugin;
 import com.xuncorp.spw.workshop.api.WorkshopApi;
+import com.xuncorp.spw.workshop.api.config.ConfigHelper;
+import com.xuncorp.spw.workshop.api.config.ConfigManager;
+import org.balinhui.stayAwakeSpwmod.services.CheckWindowService;
 import org.balinhui.stayAwakeSpwmod.services.ServicesManager;
 import org.balinhui.stayAwakeSpwmod.tools.Toast;
 import org.jspecify.annotations.NonNull;
 
+import java.util.function.Consumer;
+
 public class MainPlugin extends SpwPlugin {
 
     public static boolean isWindows;
+
+    private static final ConfigManager manager = WorkshopApi.manager().createConfigManager();
+    public static ConfigHelper config;
+
+    private static final Consumer<ConfigHelper> listener = config -> {
+        boolean enabled = config.get("checkWindow.enabled", true);
+        if (enabled) {
+            boolean result = ServicesManager.getManager().start(CheckWindowService.class);
+            if (!result) {
+                Toast.error("启用此服务失败，请重试");
+                config.set("checkWindow.enabled", false);
+                config.save();
+            }
+        } else {
+            ServicesManager.getManager().close(CheckWindowService.class);
+            StayAwakeStateManager.setCondition("isShowing", true);
+        }
+    };
 
     public MainPlugin(@NonNull PluginContext pluginContext) {
         super(pluginContext);
@@ -48,6 +71,8 @@ public class MainPlugin extends SpwPlugin {
     @Override
     public void stop() {
         if (!isWindows) return;
+        // 卸载监听
+        manager.removeConfigChangeListener(listener);
         ServicesManager.shutdown();
         Toast.succeed("已关闭功能");
     }
