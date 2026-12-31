@@ -48,7 +48,7 @@ public class CheckWindowService extends Service {
 
         if (user32 != null) {
             checkWindow = Executors.newSingleThreadScheduledExecutor();
-            checkWindow.scheduleWithFixedDelay(this::checkTask, 5, 15, TimeUnit.SECONDS);
+            checkWindow.scheduleWithFixedDelay(this::checkTask, 5, 20, TimeUnit.SECONDS);
             enabled = true;
         }
     }
