@@ -17,10 +17,13 @@ import java.util.concurrent.TimeUnit;
 public class CheckWindowService extends Service {
 
     private static final String className = "SunAwtFrame";
+    private static final String saltPlayerWindowName = "Salt Player for Windows";
+    private static final String idleFlag = "IDLE";
 
     private Library user32;
     private MethodHandle methodCache;
     private MemorySegment windowClass;
+    private MemorySegment originalWindowName;
     private ScheduledExecutorService checkWindow;
     
     private boolean enabled = false;
@@ -36,6 +39,7 @@ public class CheckWindowService extends Service {
                     FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
             );
             windowClass = user32.allocate(className);
+            originalWindowName = user32.allocate(saltPlayerWindowName);
         } catch (RuntimeException e) {
             user32.close();
             user32 = null;
@@ -56,18 +60,38 @@ public class CheckWindowService extends Service {
                 return;
             }
             MemorySegment[] windowName = { MemorySegment.NULL };
-            getWindowName().ifPresent(w -> windowName[0] = user32.allocate(w));
+            getWindowName().ifPresent(w -> {
+                if (w.equals(idleFlag)) { // 未在播放，使用 Salt Player 的原始窗口名
+                    windowName[0] = originalWindowName;
+                } else { // 正在播放，使用当前播放作为窗口名
+                    windowName[0] = user32.allocate(w);
+                }
+            });
 
+            boolean enableFlag;
             long hWnd = (long) user32.call((_, _) ->
                     (long) methodCache.invokeExact(windowClass, windowName[0]));
-            StayAwakeStateManager.setCondition("isShowing", hWnd != 0);
+            enableFlag = hWnd != 0;
 
+            if (hWnd == 0 && windowName[0] != originalWindowName) { // 如果 hWnd 为0，说明可能关闭了-歌曲标题栏显示正在听-设置
+                windowName[0] = originalWindowName;
+                hWnd = (long) user32.call((_, _) ->
+                        (long) methodCache.invokeExact(windowClass, windowName[0]));
+                enableFlag = hWnd != 0;
+            }
+
+            StayAwakeStateManager.setCondition("isShowing", enableFlag);
         } catch (Throwable e) {
             enabled = false;
             Toast.error("检测窗口失败，终止窗口检测");
         }
     }
 
+    /**
+     * @return 如果权限获取到了，并且正在播放 -返回由当前播放所组成的窗口名<br>
+     *                        未在播放    -返回<code>idleFlag</code><br>
+     *         如果未获取到权限             -返回 empty
+     */
     private Optional<String> getWindowName() {
         try {
             var item = WorkshopApi.playback().getCurrentMediaItem();
@@ -76,7 +100,7 @@ public class CheckWindowService extends Service {
                 String artist = item.getArtist();
                 return Optional.of(title + " - " + artist);
             }
-            return Optional.empty();
+            return Optional.of(idleFlag);
         } catch (Exception e) {
             return Optional.empty();
         }
