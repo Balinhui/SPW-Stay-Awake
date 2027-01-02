@@ -48,6 +48,8 @@ public class MainPlugin extends SpwPlugin {
 
         if (!isWindows) return;
 
+        PlaybackExtension.init();
+
         // 检查权限
         if (!WorkshopApi.manager().isPermissionGranted(PluginPermission.LIBRARY_READ)) {
             Toast.warned("未授予库读取权限，无法获取窗口名。若桌面上存在其它Java窗口，会导致识别出错");
@@ -79,6 +81,7 @@ public class MainPlugin extends SpwPlugin {
     @Override
     public void stop() {
         if (!isWindows) return;
+        PlaybackExtension.close();
         // 卸载监听
         manager.removeConfigChangeListener(listener);
         ServicesManager.shutdown();
